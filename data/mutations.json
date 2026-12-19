@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "mutations": [
+    {
+      "id": "mut_charred_lava",
+      "name": "焦炭熔岩壳",
+      "desc": "被灼烧至残血后活捉获得；每次发生碰撞时向周围1格爆发烈焰。",
+      "trigger_condition": {
+        "captured_with_status": "burning",
+        "hp_ratio_below": 0.4
+      },
+      "visual_layer": {
+        "slot": "back_overlay",
+        "texture": "res://assets/parts/part_lava_crust.png",
+        "tint_shader_preset": "charred_ember"
+      },
+      "passive_hook": {
+        "event": "after_event",
+        "when_event_type": "COLLIDE",
+        "effect": "AOE_FIRE_BURST",
+        "radius": 1,
+        "damage": 16,
+        "chain_tag": "lava_burst"
+      }
+    },
+    {
+      "id": "mut_shroom_cap",
+      "name": "共生弹跳伞",
+      "desc": "沾染孢子且单场被弹射2次以上活捉获得；自身成为活体弹跳板，被撞击时将撞击者弹飞3格。",
+      "trigger_condition": {
+        "captured_with_status": "spore_coated",
+        "min_bounces_in_battle": 2
+      },
+      "visual_layer": {
+        "slot": "head_overlay",
+        "texture": "res://assets/parts/part_shroom_cap.png",
+        "tint_shader_preset": "moss_tint"
+      },
+      "passive_hook": {
+        "event": "after_event",
+        "when_event_type": "COLLIDE",
+        "effect": "ACT_AS_BOUNCY_SHROOM",
+        "bounce_distance": 3,
+        "chain_tag": "living_trampoline"
+      }
+    },
+    {
+      "id": "mut_stasis_horns",
+      "name": "导电紫晶角",
+      "desc": "在异化比例高于70%的生态匣中活捉获得；移动时在路径上留下持续2回合的导电紫晶轨迹。",
+      "trigger_condition": {
+        "captured_on_biome_stasis_above": 0.7
+      },
+      "visual_layer": {
+        "slot": "head_overlay",
+        "texture": "res://assets/parts/part_crystal_horns.png",
+        "tint_shader_preset": "amethyst_glow"
+      },
+      "passive_hook": {
+        "event": "after_event",
+        "when_event_type": "MOVE_STEP",
+        "effect": "LEAVE_CONDUCTIVE_TRAIL",
+        "duration_turns": 2
+      }
+    }
+  ],
+  "collars": [
+    {
+      "id": "collar_ram_charge",
+      "name": "冲锋角项圈",
+      "visual_texture": "res://assets/parts/collar_charge.png",
+      "granted_skill": "skill_ram_kick"
+    },
+    {
+      "id": "collar_portal_weaver",
+      "name": "传送门项圈",
+      "visual_texture": "res://assets/parts/collar_portal.png",
+      "granted_skill": "place_linked_portal_pair"
+    },
+    {
+      "id": "collar_clockwork_echo",
+      "name": "发条回响项圈",
+      "visual_texture": "res://assets/parts/collar_clock.png",
+      "granted_skill": "skill_shift_countdown"
+    }
+  ]
+}

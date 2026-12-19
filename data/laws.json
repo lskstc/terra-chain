@@ -1,0 +1,53 @@
+{
+  "version": "1.0.0",
+  "laws": [
+    {
+      "id": "law_gravity_invert",
+      "name": "重力反转片",
+      "desc": "所有击退(PUSH)效果改写为将同排全部单位拉向目标格，触发聚怪撞击。",
+      "hook": "before_event",
+      "match_event": "PUSH",
+      "script_op": "TRANSFORM_PUSH_TO_ROW_PULL",
+      "chain_tag": "law_gravity_pull",
+      "params": {
+        "pull_distance": 2
+      }
+    },
+    {
+      "id": "law_malignant_bloom",
+      "name": "恶性增殖片",
+      "desc": "任何非 Boss 单位倒下时，原地立刻长出一棵弹跳菌菇，支持继续无限连弹。",
+      "hook": "after_event",
+      "match_event": "UNIT_DOWN",
+      "script_op": "SPAWN_TILE_AT_TARGET",
+      "chain_tag": "law_bloom_spawn",
+      "params": {
+        "tile_id": "bouncy_shroom"
+      }
+    },
+    {
+      "id": "law_clockwork_loop",
+      "name": "轮回发条片",
+      "desc": "回合结束时在主角位置留下金色残影，下回合自动重放你打出的最后一张技能牌。",
+      "hook": "on_turn_start",
+      "match_event": "TURN_START",
+      "script_op": "REPLAY_LAST_CARD_FROM_GHOST",
+      "chain_tag": "law_clock_echo",
+      "params": {}
+    },
+    {
+      "id": "law_greedy_tilt",
+      "name": "贪婪倾斜片",
+      "desc": "当生态天平偏离中心超过80%时，全队AP+3，但每回合边缘随机晶化2格。",
+      "hook": "on_turn_start",
+      "match_event": "TURN_START",
+      "script_op": "CONDITIONAL_AP_BOOST_WITH_CORRUPT",
+      "chain_tag": "law_greedy_surge",
+      "params": {
+        "threshold": 0.8,
+        "ap_bonus": 3,
+        "corrupt_count": 2
+      }
+    }
+  ]
+}

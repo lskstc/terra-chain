@@ -1,0 +1,108 @@
+{
+  "version": "1.0.0",
+  "tiles": [
+    {
+      "id": "meadow_clover",
+      "name": "三叶草地",
+      "biome": "pasture",
+      "eco_delta_per_tick": 2,
+      "conductivity": 0.0,
+      "flammable": true,
+      "passable": true,
+      "pushable": false,
+      "color_hex": "#6ED452",
+      "trigger_on_enter": null,
+      "food_for_diet": ["herbivore"]
+    },
+    {
+      "id": "bouncy_shroom",
+      "name": "弹跳菌菇",
+      "biome": "spore_forest",
+      "eco_delta_per_tick": 1,
+      "conductivity": 0.0,
+      "flammable": true,
+      "passable": true,
+      "pushable": false,
+      "color_hex": "#FFB838",
+      "trigger_on_enter": {
+        "action": "BOUNCE",
+        "distance": 3,
+        "chain_tag": "mushroom_bounce",
+        "apply_status": "spore_coated",
+        "aoe_radius": 1
+      },
+      "food_for_diet": ["fungivore"]
+    },
+    {
+      "id": "wet_moss",
+      "name": "蓄水苔藓",
+      "biome": "spore_forest",
+      "eco_delta_per_tick": 2,
+      "conductivity": 1.0,
+      "flammable": false,
+      "passable": true,
+      "pushable": false,
+      "color_hex": "#3BC4B5",
+      "trigger_on_enter": {
+        "action": "APPLY_STATUS",
+        "apply_status": "soaked",
+        "chain_tag": "water_conduct"
+      },
+      "food_for_diet": ["fungivore"]
+    },
+    {
+      "id": "ember_hearth",
+      "name": "灼热炭坑",
+      "biome": "volcanic",
+      "eco_delta_per_tick": -1,
+      "conductivity": 0.0,
+      "flammable": false,
+      "passable": true,
+      "pushable": false,
+      "color_hex": "#E85D2A",
+      "trigger_on_enter": {
+        "action": "APPLY_STATUS",
+        "apply_status": "burning",
+        "damage": 8,
+        "ignite_spore_bonus_damage": 14,
+        "chain_tag": "spore_ignite"
+      },
+      "food_for_diet": []
+    },
+    {
+      "id": "stasis_crust",
+      "name": "紫晶侵蚀岩",
+      "biome": "stasis",
+      "eco_delta_per_tick": -2,
+      "conductivity": 1.0,
+      "flammable": false,
+      "passable": true,
+      "pushable": false,
+      "color_hex": "#46316B",
+      "trigger_on_enter": null,
+      "food_for_diet": ["stasis_predator"]
+    },
+    {
+      "id": "stasis_crystal_mine",
+      "name": "倒计时紫晶簇",
+      "biome": "stasis",
+      "eco_delta_per_tick": -4,
+      "conductivity": 1.0,
+      "flammable": false,
+      "passable": false,
+      "pushable": true,
+      "countdown_init": 3,
+      "color_hex": "#C64BFF",
+      "on_zero_or_hit": {
+        "action": "DETONATE",
+        "radius": 1,
+        "base_damage": 24,
+        "push_force": 2,
+        "chain_tag": "crystal_detonate",
+        "convert_tile_to": "stasis_crust",
+        "eco_shift": -10
+      },
+      "food_for_diet": []
+    }
+  ]
+}

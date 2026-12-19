@@ -1,0 +1,210 @@
+{
+  "version": "1.0.0",
+  "collision_base_damage": 12,
+  "wall_collision_base_damage": 10,
+  "creatures": [
+    {
+      "id": "hero_explorer",
+      "name": "生态探险家",
+      "faction": "player",
+      "trophic_level": 0,
+      "diet": "none",
+      "preferred_tile": "meadow_clover",
+      "base_stats": {
+        "hp": 120,
+        "ap": 6,
+        "mp": 4,
+        "weight": 1
+      },
+      "eco_shift_on_kill": 0,
+      "eco_shift_on_capture": 0,
+      "base_sprite": "res://assets/creatures/hero_explorer.png",
+      "skills": [
+        "skill_ram_kick",
+        "skill_toss_shroom",
+        "skill_shift_countdown",
+        "skill_capture_net"
+      ],
+      "breed_cooldown_ticks": 0
+    },
+    {
+      "id": "fluffy_sheep",
+      "name": "绒绒羊",
+      "faction": "neutral_eco",
+      "trophic_level": 2,
+      "diet": "herbivore",
+      "preferred_tile": "meadow_clover",
+      "base_stats": {
+        "hp": 35,
+        "ap": 4,
+        "mp": 3,
+        "weight": 1
+      },
+      "eco_shift_on_kill": -8,
+      "eco_shift_on_capture": -2,
+      "base_sprite": "res://assets/creatures/body_sheep.png",
+      "skills": ["skill_sheep_nudge"],
+      "breed_cooldown_ticks": 3
+    },
+    {
+      "id": "stasis_gnawer",
+      "name": "紫晶蚀鼠",
+      "faction": "enemy",
+      "trophic_level": 3,
+      "diet": "stasis_predator",
+      "preferred_tile": "stasis_crust",
+      "base_stats": {
+        "hp": 42,
+        "ap": 4,
+        "mp": 4,
+        "weight": 1
+      },
+      "eco_shift_on_kill": 6,
+      "eco_shift_on_capture": 4,
+      "base_sprite": "res://assets/creatures/body_gnawer.png",
+      "skills": ["skill_crystal_bite"],
+      "breed_cooldown_ticks": 4
+    },
+    {
+      "id": "spore_hopper",
+      "name": "孢子跳蛙",
+      "faction": "enemy",
+      "trophic_level": 2,
+      "diet": "fungivore",
+      "preferred_tile": "wet_moss",
+      "base_stats": {
+        "hp": 30,
+        "ap": 4,
+        "mp": 5,
+        "weight": 1
+      },
+      "eco_shift_on_kill": -5,
+      "eco_shift_on_capture": -1,
+      "base_sprite": "res://assets/creatures/body_frog.png",
+      "skills": ["skill_tongue_pull"],
+      "breed_cooldown_ticks": 2
+    },
+    {
+      "id": "boss_mycelium_mother",
+      "name": "钟罩菌母巨兽",
+      "faction": "boss",
+      "is_boss": true,
+      "trophic_level": 4,
+      "diet": "omnivore",
+      "preferred_tile": "bouncy_shroom",
+      "base_stats": {
+        "hp": 260,
+        "ap": 6,
+        "mp": 2,
+        "weight": 99
+      },
+      "eco_shift_on_kill": 20,
+      "eco_shift_on_capture": 0,
+      "armor_mechanic": "require_burnt_unit_fed_to_break_shield",
+      "drop_collar_pool": [
+        "collar_portal_weaver",
+        "collar_clockwork_echo"
+      ],
+      "base_sprite": "res://assets/creatures/boss_mycelium_mother.png",
+      "skills": ["skill_spore_quake"],
+      "breed_cooldown_ticks": 0
+    }
+  ],
+  "skills": [
+    {
+      "id": "skill_ram_kick",
+      "name": "生态飞踹",
+      "ap_cost": 2,
+      "range_min": 1,
+      "range_max": 1,
+      "line_only": true,
+      "base_damage": 10,
+      "push_distance": 2,
+      "chain_tag": "push",
+      "target_type": "unit_or_pushable_tile"
+    },
+    {
+      "id": "skill_toss_shroom",
+      "name": "抛种弹跳菇",
+      "ap_cost": 2,
+      "range_min": 1,
+      "range_max": 3,
+      "line_only": false,
+      "place_tile_id": "bouncy_shroom",
+      "chain_tag": "eco_plant",
+      "target_type": "empty_passable_tile"
+    },
+    {
+      "id": "skill_shift_countdown",
+      "name": "拨快紫晶倒计时",
+      "ap_cost": 1,
+      "range_min": 1,
+      "range_max": 4,
+      "line_only": false,
+      "countdown_delta": -1,
+      "chain_tag": "countdown_shift",
+      "target_type": "countdown_tile"
+    },
+    {
+      "id": "skill_capture_net",
+      "name": "抛出捕兽网",
+      "ap_cost": 2,
+      "range_min": 1,
+      "range_max": 2,
+      "line_only": false,
+      "capture_hp_threshold": 0.4,
+      "chain_tag": "eco_capture",
+      "target_type": "non_boss_unit"
+    },
+    {
+      "id": "skill_sheep_nudge",
+      "name": "绵羊顶撞",
+      "ap_cost": 2,
+      "range_min": 1,
+      "range_max": 1,
+      "line_only": true,
+      "base_damage": 6,
+      "push_distance": 1,
+      "chain_tag": "push",
+      "target_type": "unit_or_pushable_tile"
+    },
+    {
+      "id": "skill_crystal_bite",
+      "name": "蚀晶啃咬",
+      "ap_cost": 2,
+      "range_min": 1,
+      "range_max": 1,
+      "line_only": true,
+      "base_damage": 14,
+      "push_distance": 0,
+      "corrupt_target_tile_to": "stasis_crust",
+      "eco_shift": -4,
+      "chain_tag": "stasis_bite",
+      "target_type": "unit"
+    },
+    {
+      "id": "skill_tongue_pull",
+      "name": "长舌拉拽",
+      "ap_cost": 2,
+      "range_min": 2,
+      "range_max": 3,
+      "line_only": true,
+      "base_damage": 8,
+      "pull_distance": 2,
+      "chain_tag": "pull",
+      "target_type": "unit"
+    },
+    {
+      "id": "skill_spore_quake",
+      "name": "菌母震荡",
+      "ap_cost": 3,
+      "range_min": 1,
+      "range_max": 2,
+      "line_only": false,
+      "base_damage": 18,
+      "push_distance": 2,
+      "chain_tag": "boss_quake",
+      "target_type": "aoe_around_self"
+    }
+  ]
+}
