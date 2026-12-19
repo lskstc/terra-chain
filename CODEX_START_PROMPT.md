@@ -28,10 +28,11 @@
 
 ---
 
-## 第 2 轮：3D 移轴白盒棋盘 + 纸片立牌 + 打击感动画（工单 T2）
+## 第 2 轮：3D 移轴白盒棋盘 + 真·沃土活体表现与 3 拍打击演出（工单 T2）
 
 ```text
 请阅读 AGENTS.md 与 docs/TICKETS_M1.md 中的工单 T2。
+注意：美术路线已升级为【真·沃土 2D 拆件骨骼活体动画】（彻底废弃木底座与硬纸板立牌）。
 现在执行工单 T2（3D 移轴白盒表现层与 VisualStep 动画播放器）：
 
 1. 创建极简 res://main.tscn（仅 1 个 Node3D 根节点挂载 res://view/tabletop_scene.gd）并在 project.godot 中设为主场景。
@@ -39,9 +40,10 @@
    - 暖木桌面底板、黄铜玻璃匣外框白模、7x7 立体切面方块网格（顶面按 tile 类型着色，侧面深褐土层切面）。
    - 斜 45° 远距 Camera3D（FOV = 25.0），开启 CameraAttributesPractical 微缩景深，配置温暖方向光与柔和环境光。
    - 鼠标射线检测（Raycast / 平面求交）精准高亮当前悬停格。
-3. 实现 res://view/standee_actor.gd（2D 硬纸板立牌 + 圆木底座程序化网格）：
-   - 支持抛物线跳格移动、落地压扁回弹 squash-and-stretch。
-   - 消费 VisualStep 队列：BOUNCE_ARC 时立牌沿抛物线空中 360° 翻滚；COLLIDE_HIT / DETONATE_AOE 时触发 60ms 顿帧（hitstop）、相机微震与 3D 漫画跳字（如 "-24 +BOUNCE!"）。
+3. 实现 res://view/creature_actor.gd（无木底座的活体角色表现节点，M1 使用分层程序化多部件白盒 + 地面柔化接触阴影，预留 M2 接入 2D 拆件骨骼 SubViewport 的统一接口）：
+   - 具备常驻呼吸起伏、颠步跳格走位、左右镜像翻转朝向与落地烟尘反馈。
+   - 严格实现“3 拍法漫出招演出”：0.15s 低头/后仰蓄力（带烟尘） → 0.10s 拉伸残影突进 → 命中触发 60ms 顿帧（hitstop）、相机微震、法漫星形冲击波 VFX 与 3D 漫画跳字（如 "-24 +BOUNCE!"）。
+   - 消费 VisualStep 队列：BOUNCE_ARC 时目标四脚朝天沿抛物线空中翻滚弹飞。
 4. 在默认开局棋盘中放置 1 名主角、2 只紫晶蚀鼠、1 只绒绒羊、2 棵弹跳菌菇、2 颗倒计时紫晶簇，点击网格可移动主角或施放【生态飞踹】触发完整连锁演出。
 
 保证旧 headless 测试依然全绿，并确保 F5 启动零报错。

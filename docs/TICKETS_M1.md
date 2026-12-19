@@ -13,7 +13,9 @@
 - **逻辑要点**：
   - `DataRegistry.load_all()` 读取 `tiles.json`、`creatures.json`、`mutations.json`、`laws.json`，构建字典索引，提供 `get_tile(id)`、`get_creature(id)`、`get_skill(id)`、`get_mutation(id)`、`get_law(id)`。
 - **验收红线（DoD）**：
-  - 执行 `godot --headless --path . --script res://tests/run_tests.gd` 返回 `exit code 0`，断言所有 4 份 JSON 关键条目数量 > 0 且无空字段。
+  - 无主场景、无编辑器缓存时执行 `godot --headless --path . --script res://tests/run_tests.gd` 返回 `exit code 0`。四表的地块、生物、技能、变异、项圈、法则集合均非空，按记录类型校验必填字段、类型、范围、枚举、唯一 ID 与跨表引用。整数须先验证再转换。
+  - 允许符合字段定义的 `null`、空容器、缺省值、`0` 和 `false`。仅 `collar_portal_weaver.granted_skill` 引用尚未定义的 `place_linked_portal_pair` 时告警放行。其他无效引用必须失败，记录错误须定位文件、记录和字段。
+  - 负例仅使用内存副本。上述命令追加 `-- --invalid-fixture` 时应打印 `FAIL` 并返回 `exit code 1`。
 
 ---
 
@@ -38,19 +40,19 @@
 
 ---
 
-## 工单 T2：3D 移轴白盒棋盘 + 纸片立牌 + 打击感动画
-- **目标**：F5 一键跑出有“实体微缩桌游玩具”质感的白盒场景，并按顺序演出 `VisualStep`。
+## 工单 T2：3D 移轴白盒棋盘 + 真·沃土活体表现与 3 拍打击演出
+- **目标**：F5 一键跑出“3D 微缩生态匣 + 真·沃土活体战斗演出”白盒场景，并按顺序演出 `VisualStep`（彻底去除木底座与硬纸板立牌）。
 - **产出文件**：
   - `main.tscn`（极简单节点）
   - `view/tabletop_scene.gd`
   - `view/terrarium_box.gd`
-  - `view/standee_actor.gd`
+  - `view/creature_actor.gd`
 - **表现要点**：
   - 程序化生成 7×7 切面方块（顶面按 JSON `color_hex` 着色，侧面深褐泥土切面），包裹半透明玻璃匣边框与胡桃木桌面。
   - 斜 45° `Camera3D`（`fov = 25.0`），启用景深柔化边缘。
-  - `standee_actor.gd`：木底座圆盘 + 带暖白边框的立牌白模，支持抛物线跳格、落地压扁回弹、`BOUNCE_ARC` 空中 360° 翻滚、`COLLIDE_HIT` / `DETONATE_AOE` 触发 60ms 顿帧、相机微震与 3D 飘字。
+  - `creature_actor.gd`：**无木底座、直接踩在地面并带柔和接触阴影**的活体角色白盒（M1 用程序化分层多部件/头身分离节点占位，预留 M2 接入 2D 拆件骨骼 `SubViewport` 的挂点接口）；支持呼吸起伏、颠步跳格、左右镜像翻转、3 拍法漫出招演出（0.15s 蓄力刨地烟尘 → 0.10s 拉伸突进 → 60ms 顿帧 + 法漫星形冲击波 + 相机微震 + 3D 漫画跳字）以及 `BOUNCE_ARC` 空中翻滚弹飞。
 - **验收红线（DoD）**：
-  - F5 启动无任何 Debugger 红字；点击主角移动与施放【生态飞踹】能完整播放连锁翻滚与爆炸动画。
+  - F5 启动无任何 Debugger 红字；点击主角移动与施放【生态飞踹】能完整播放 3 拍出招、连锁翻滚与爆炸动画。
 
 ---
 
