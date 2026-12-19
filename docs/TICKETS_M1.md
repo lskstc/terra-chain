@@ -1,96 +1,80 @@
 # Milestone 1（第 1 周）原子工单清单（T0 – T5）
 
-严格按顺序逐单执行，每单完成后必须通过对应验收红线（DoD），绝不跨单堆积未验证代码。
+> **文档版本**：v1.2（已对齐开工前 8 项定案结论与 2026-12-19 美术评审意见）  
+> **执行铁律**：严格按顺序逐单授权、逐单验收，每单通过对应 DoD 后再进入下一单。**严禁改动已验收的 `data/*.json` 四表（除非单独立项变更）。**
 
 ---
 
-## 工单 T0：工程初始化、JSON 加载器与自动化测试底座
-- **目标**：建立 Godot 4.3+ 项目底座，接通 `res://data/*.json` 读取，建立 headless 自动化测试入口。
-- **产出文件**：
-  - `project.godot`
-  - `core/data_registry.gd`（`class_name DataRegistry extends RefCounted`）
-  - `tests/run_tests.gd`（`extends SceneTree`）
-- **逻辑要点**：
-  - `DataRegistry.load_all()` 读取 `tiles.json`、`creatures.json`、`mutations.json`、`laws.json`，构建字典索引，提供 `get_tile(id)`、`get_creature(id)`、`get_skill(id)`、`get_mutation(id)`、`get_law(id)`。
-- **验收红线（DoD）**：
-  - 无主场景、无编辑器缓存时执行 `godot --headless --path . --script res://tests/run_tests.gd` 返回 `exit code 0`。四表的地块、生物、技能、变异、项圈、法则集合均非空，按记录类型校验必填字段、类型、范围、枚举、唯一 ID 与跨表引用。整数须先验证再转换。
-  - 允许符合字段定义的 `null`、空容器、缺省值、`0` 和 `false`。仅 `collar_portal_weaver.granted_skill` 引用尚未定义的 `place_linked_portal_pair` 时告警放行。其他无效引用必须失败，记录错误须定位文件、记录和字段。
-  - 负例仅使用内存副本。上述命令追加 `-- --invalid-fixture` 时应打印 `FAIL` 并返回 `exit code 1`。
+## 工单 T0：工程初始化、JSON 加载器与自动化测试底座（✅ 已验收 · B01–B03）
+- **状态**：已完成并验收。Godot 4.3 stable 与 4.4.1 stable 各通过 44 项无头测试，退出码 `0`；追加 `-- --invalid-fixture` 负例返回 `1`。
+- **产出文件**：`project.godot`、`core/data_registry.gd`、`tests/run_tests.gd`。
+- **数据边界**：四表共载入 29 条记录（地形 6、生物 5、技能 8、变异 3、项圈 3、法则 4）；仅精确放行 `collar_portal_weaver.granted_skill` 指向预留技能 `place_linked_portal_pair` 的告警。
 
 ---
 
-## 工单 T1：纯逻辑核心（`BoxState` + `ChainResolver` 多米诺引擎）
-- **目标**：在零 `Node` 依赖下，跑通推击、弹跳菇、碰撞双伤害、倒计时紫晶簇殉爆与共振倍率计算。
-- **产出文件**：
-  - `core/state/unit_instance.gd`
-  - `core/state/box_state.gd`
-  - `core/protocol/visual_step.gd`
-  - `core/sim/chain_resolver.gd`
-- **核心结算规则**：
-  1. **FIFO 队列 + 熔断**：`MAX_CHAIN_STEPS := 24`，防止两棵弹跳菇无限互弹。
-  2. **推击（PUSH）**：沿单位向量逐格推进 `distance` 格：
-     - 越界（撞玻璃匣边缘）：触发撞墙伤害（`wall_collision_base_damage`），停止移动。
-     - 撞到不可通行/可推动地块（如 `stasis_crystal_mine`）：触发碰撞，立即将该紫晶簇倒计时归零并推入 `DETONATE` 事件。
-     - 撞到另一单位：双方各受 `collision_base_damage`，若被撞单位未被击倒则继承剩余惯性（或至少 1 格）触发二次 `PUSH`。
-     - 踏入带 `trigger_on_enter` 的地块（如 `bouncy_shroom`）：立即中断当前滑行，施加 `spore_coated` 并推入同方向 `distance = 3` 的 `BOUNCE` 位移事件，记录 `chain_tag = "mushroom_bounce"`。
-  3. **引爆（DETONATE）**：紫晶簇对周围曼哈顿/切比雪夫 1 格内所有单位造成 `base_damage` 并向外推击 `push_force` 格；将范围内可转化地块变为 `stasis_crust`；减少 `eco_balance`；触发 `chain_tag = "crystal_detonate"`。
-  4. **共振倍率**：单次 `resolve()` 结束后，按去重后的 `chain_tags.size()` 计算 `multiplier = int(pow(2, max(0, chain_tags.size() - 1)))`，写入末尾 `CHAIN_SUMMARY` 指令。
+## 工单 T1：纯逻辑核心（`BoxState` + `ChainResolver` 多米诺引擎）· ⏭ 下一待启动工单
+- **前置边界（B04–B09）**：在开始写代码前对齐最小行动入口、独立障碍层、同步死亡处理、状态深拷贝与步骤快照格式。
+- **目标**：在零 `Node` 依赖下，跑通最小行动、推击、弹跳菇、碰撞双伤害、正交紫晶殉爆、共振返 AP 与 24 步回滚熔断。
+- **产出文件**：`core/state/unit_instance.gd`、`core/state/box_state.gd`、`core/protocol/visual_step.gd`、`core/sim/chain_resolver.gd`。
+- **已定案核心结算规则**：
+  1. **确定性队列与熔断**：单线程 FIFO，同级按 `row → col → instance_id` 稳定排序；`MAX_CHAIN_STEPS := 24`，超过 24 步仍有待处理事件则**整次回滚**（仅提交成功步骤）。
+  2. **推击与两种撞雷**：
+     - 直接对可推动紫晶簇施放推击：紫晶先沿方向滑行，撞阻挡物时在**最后合法格**引爆；平滑落空则仅完成位移。
+     - 单位滑行撞上紫晶簇：单位停在撞前格并承受撞击伤害，紫晶在原格立即引爆。
+     - 单位撞墙/撞单位：分别结算撞墙伤（10）或双方碰撞伤（12）；伤亡当次清占用、同步死亡各触发 1 次 `UNIT_DOWN`；若目标在第一段击中即致死，不再产生后续推动、弹射与碰撞。
+     - 踏入 `bouncy_shroom`：中断滑行，施加 `spore_coated` 并推入同向 `BOUNCE` 事件，记录 `chain_tag = "mushroom_bounce"`。
+  3. **紫晶爆破（正交四邻）**：爆炸范围严格锁定**正交四邻（十字 4 格，对角格不受波及）**；爆心消耗转为 `stasis_crust`（殉爆去重），邻格可转化地表转岩，幸存者沿离开爆心方向击退，更新 `eco_balance`。
+  4. **共振与返 AP**：按去重后的独立 `chain_tag` 数量映射倍率：`0/1→×1`、`2→×2`、`3→×4`、`4→×8`、`≥5→×16`；**倍率不乘算伤害**；玩家主动技能每回合**首次**达到 `≥×4` 时结算后返还 `1 AP`（受上限约束，不重复叠加）。
 - **验收红线（DoD）**：
-  - `run_tests.gd` 4 个用例全部 `PASS`：JSON 加载、多米诺连锁（断言 `multiplier >= 4` 且紫晶扩散）、`duplicate_deep()` 预览零污染、双弹跳菇 24 步安全熔断。
+  - `run_tests.gd` 全部 `PASS`，必须将**正常双弹跳菇同向续弹**与**25 事件超限整次回滚**拆为两个独立用例；
+  - 覆盖三组标准血量对照剧本（满血 `42/42`、预伤双杀 `20/12` 不改物种最大 HP、飞踹直接致死 `10/42`）；
+  - 覆盖 `duplicate_deep()` 预览零污染断言。
 
 ---
 
-## 工单 T2：3D 移轴白盒棋盘 + 真·沃土活体表现与 3 拍打击演出
-- **目标**：F5 一键跑出“3D 微缩生态匣 + 真·沃土活体战斗演出”白盒场景，并按顺序演出 `VisualStep`（彻底去除木底座与硬纸板立牌）。
-- **产出文件**：
-  - `main.tscn`（极简单节点）
-  - `view/tabletop_scene.gd`
-  - `view/terrarium_box.gd`
-  - `view/creature_actor.gd`
-- **表现要点**：
-  - 程序化生成 7×7 切面方块（顶面按 JSON `color_hex` 着色，侧面深褐泥土切面），包裹半透明玻璃匣边框与胡桃木桌面。
-  - 斜 45° `Camera3D`（`fov = 25.0`），启用景深柔化边缘。
-  - `creature_actor.gd`：**无木底座、直接踩在地面并带柔和接触阴影**的活体角色白盒（M1 用程序化分层多部件/头身分离节点占位，预留 M2 接入 2D 拆件骨骼 `SubViewport` 的挂点接口）；支持呼吸起伏、颠步跳格、左右镜像翻转、3 拍法漫出招演出（0.15s 蓄力刨地烟尘 → 0.10s 拉伸突进 → 60ms 顿帧 + 法漫星形冲击波 + 相机微震 + 3D 漫画跳字）以及 `BOUNCE_ARC` 空中翻滚弹飞。
+## 工单 T2：3D 移轴白盒棋盘 + 活体多部件表现与三拍演出
+- **目标**：F5 一键跑出“完整 3D 玻璃生态匣 + 无底座活体角色 + 连续地形 + 三拍连锁演出”白盒样片（严禁木底座与硬纸板立牌）。
+- **产出文件**：`main.tscn`（极简单节点）、`view/tabletop_scene.gd`、`view/terrarium_box.gd`、`view/creature_actor.gd`。
+- **已定案表现要点**：
+  - **机位与构图**：水平旋转 45° + `FOV = 25.0` 透视相机，俯角按前后排遮挡校准；匣体横向约占画面 80%，匣沿四角与全部可操作格在画面内；景深仅作用于棋盘外书桌环境，兼容 Compatibility 退化；UI 点击优先拦截。
+  - **连续地形与独立障碍**：内格无缝平铺顶面（内部不露重复侧壁），仅外沿露出土层/根系/水层；弹跳菇与可推动紫晶为独立障碍层，移走紫晶露出原顶面。
+  - **活体角色与三拍演出**：`creature_actor.gd` 无木底座、配水平跟随接触阴影（仅原地起跳停原地）；支持 7 组状态（`IDLE`、`HOP_MOVE`、`WINDUP_DASH`、`LAUNCH_TUMBLE`、`HIT_STAGGER`、`LAND_RECOVER`、`UNIT_DOWN`，途中死亡跳过 `LAND_RECOVER`）；整链共享一轮三拍，后续弹射不重复起手。
+  - **局部停顿（禁全树暂停）**：关键撞击仅对相关角色与特效做 `40–60ms` 局部停顿，**严禁使用 `SceneTree.paused`**；禁止将 Tween 完成信号当作扣血或判胜条件。
 - **验收红线（DoD）**：
-  - F5 启动无任何 Debugger 红字；点击主角移动与施放【生态飞踹】能完整播放 3 拍出招、连锁翻滚与爆炸动画。
+  - `1280×720` 与 `1920×1080` 构图均无遮挡、无红字；关闭辉光与景深仍能一眼区分可推紫晶、碎晶、装饰菌与弹跳菇；能完整播放标准 5 格单段连锁样片。
 
 ---
 
 ## 工单 T3：100% 精准金色弹射轨迹预览系统
-- **目标**：实现 *Into the Breach* 级“所见即所得”悬停预告。
-- **产出文件**：
-  - `view/preview_overlay.gd`
-- **逻辑要点**：
-  - 悬停合法目标格时，调用 `real_state.duplicate_deep()` → `ChainResolver.resolve()`，解析返回的 `Array[VisualStep]`。
-  - 用亮金色 `#FFE44D` 3D 弧线/箭头依次连出每段推击与弹跳轨迹，标出碰撞目标、紫晶爆炸范围与浮动 `预计 ×N 共振` 角标。
+- **目标**：实现“待机 / 瞄准 / 执行”三态清晰的确定性悬停预告。
+- **产出文件**：`view/preview_overlay.gd`。
+- **已定案预览要点**：
+  - 悬停合法目标格时，必须调用 `real_state.duplicate_deep()` 送进 `ChainResolver.resolve()`，严禁另写简化预测公式。
+  - 瞄准期间禁止推镜与抖动；用亮金 `#FFE44D`（深棕描边）绘制**贴地短箭头（经过格）**、**双框（停格）**、**独立受击标记**与**十字斜纹（紫晶正交四邻，禁画圆形光圈）**；同步展示**分目标预计伤害、预计共振倍率与净 AP 消耗**。
+  - 确认施放瞬间收起预览层；切换技能/目标/法则或移开鼠标立即清空旧预览。
 - **验收红线（DoD）**：
-  - 悬停预览显示的每一段落点、伤害与倍率，与点击确认后的真实结算 100% 一致；移开鼠标后预览完全清除且不污染真实状态。
+  - 对照 T1 三组血量剧本逐项核对经过格、停格、受击者、HP、AP、生态与共振倍率，与点击确认后的真实结算 100% 一致；反复悬停零状态污染。
 
 ---
 
 ## 工单 T4：`ModifierBus` 与黄铜法则芯片接入
-- **目标**：验证架构扩展性——不修改核心推撞公式，靠插拔芯片直接改写战棋物理与生态规则。
-- **产出文件**：
-  - `core/sim/modifier_bus.gd`
-  - 更新 `core/sim/chain_resolver.gd`、`tests/run_tests.gd`、调试 UI 勾选框
-- **落地芯片（读取 `data/laws.json`）**：
-  - `law_gravity_invert`（重力反转片）：拦截 `PUSH`，将同排其余单位全部拉向目标格并触发碰撞。
-  - `law_malignant_bloom`（恶性增殖片）：监听 `UNIT_DOWN`，在倒下非 Boss 单位原地立刻生成 `bouncy_shroom`，允许后续推撞踩上新蘑菇继续连弹。
+- **目标**：不改动核心推撞公式，通过事件钩子插拔规则芯片并同步驱动预览线变化。
+- **产出文件**：`core/sim/modifier_bus.gd`；更新 `core/sim/chain_resolver.gd`、`tests/run_tests.gd` 与调试开关。
+- **已定案芯片语义（读取 `data/laws.json`）**：
+  - `law_gravity_invert`（重力反转片）：仅拦截符合条件的单位推力，按原轴向原目标格锚点聚拢，**近者先处理**（包含可能受伤的施法者），避免二次反转；**紫晶滑行、弹跳菇弹射与原生拉力豁免**。
+  - `law_malignant_bloom`（恶性增殖片）：监听 `UNIT_DOWN`，在非 Boss 死亡格生成 1 次 `bouncy_shroom`，**生成当下不触发弹射**。
 - **验收红线（DoD）**：
-  - `run_tests.gd` 新增 2 个法则芯片断言全绿；F5 勾选芯片后，悬停金色预览线立即按新法则实时变化。
+  - `run_tests.gd` 新增法则芯片断言全绿；勾选/取消芯片瞬间撤销并重算当前预览线。
 
 ---
 
-## 工单 T5：生态紫晶渐变 Shader + 3 回合完整遭遇战闭环
-- **目标**：补齐核心视觉卖相与完整回合制可玩闭环，达到可录屏宣传与内部试玩标准。
-- **产出文件**：
-  - `view/shaders/tile_eco_blend.gdshader`
-  - `view/shaders/mushroom_jelly.gdshader`
-  - `ui/hud_battle.gd`
-- **要点**：
-  - `tile_eco_blend.gdshader`：支持 `stasis_ratio`（0.0~1.0）与程序化裂纹噪点，紫晶爆破后地面实时渐变出紫晶发光裂纹。
-  - `mushroom_jelly.gdshader`：弹射触发果冻形变回弹。
-  - `hud_battle.gd`：顶部生态双极天平进度条、回合计数、共振弹出条；底部 AP/MP、4 技能卡牌槽与“结束回合 / 重开本局”按钮。
-  - 极简敌方回合：紫晶簇倒计时 `-1`（归零走 `ChainResolver` 自动殉爆），紫晶蚀鼠与孢子跳蛙移动并施放技能；敌方全灭/主角倒下弹出结算并支持一键重开。
+## 工单 T5：生态 Shader + M1 四槽界面 + 三轮遭遇战闭环（对齐 B10）
+- **目标**：完成 M1 可试玩、可录屏的完整三轮遭遇战闭环。
+- **产出文件**：`view/shaders/tile_eco_blend.gdshader`、`view/shaders/mushroom_jelly.gdshader`、`ui/hud_battle.gd`。
+- **已定案闭环与界面规范**：
+  - **界面统一**：顶部显示中文“生机 / 异化”平衡条（取整互补）与三轮计数、仅含实际行动单位的左上行动条；底部固定 **4 技能槽**（飞踹 / 播种 / 拨快 / 捕获，捕获置灰加锁且不显示可支付提示）；提供**“弱化闪光与震动”开关**与随时可用的**重开本局**按钮。
+  - **Shader 边界**：单格地形表现严格服从该格结算类型；未做逐格异化数值前，全局生态比例仅做边缘轻度色调变化，不将可通行草地错画成紫晶障碍。
+  - **三轮胜负与 AI（B10）**：完整连锁结算后**先判主角阵亡（同归于尽判负）**，再判敌方全灭（胜利）；第 3 轮敌方阶段结束若仍有敌人存活则判超时失败；敌人无路可走时正常结束行动不卡死。
+  - **安全重开**：在蓄力、弹射、殉爆任意瞬间点击重开，必须立即取消旧动画、忽略旧回调并将输入交还新一局。
 - **验收红线（DoD）**：
-  - Headless 测试全绿；F5 启动可无报错完整打完 3 回合遭遇战，且能录出一条 15 秒高燃多米诺弹射实机视频。
+  - Headless 全绿；F5 无报错跑完完整三轮遭遇战，并通过《美术方案与视觉规范》第 7.4 节全部勾选验收项。
